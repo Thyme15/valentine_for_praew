@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine Card</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: pink;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      position: relative;
+    }
+
+    .envelope {
+      width: 220px;
+      height: 150px;
+      background: #fff;
+      border: 2px solid #8B4513;
+      margin: 0 auto;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.6s;
+    }
+
+    .flap {
+      position: absolute;
+      top: -75px;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 110px solid transparent;
+      border-right: 110px solid transparent;
+      border-bottom: 75px solid #fff;
+      transition: transform 0.6s;
+      transform-origin: bottom;
+      transform: rotateX(180deg);
+      z-index: 2;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(0deg);
+      z-index: 1;
+    }
+
+    .heart-stamp {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+      color: red;
+      opacity: 1;
+      transition: opacity 0.5s;
+      z-index: 3;
+    }
+
+    .envelope.open .heart-stamp {
+      opacity: 0;
+    }
+
+    .question {
+      margin-top: 20px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      color: black;
+      font-size: 20px;
+    }
+
+    .buttons {
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #noBtn {
+      background: #ccc;
+    }
+
+    .yay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 60px;
+      font-weight: bold;
+      color: red;
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .yay.show {
+      opacity: 1;
+    }
+
+    .balloon {
+      position: absolute;
+      font-size: 30px;
+      color: red;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 2s ease-out, top 2s ease-out, opacity 0.5s;
+      z-index: 5;
+    }
+
+    .note {
+      position: absolute;
+      width: 180px;
+      height: 110px;
+      background: #f5f5dc;
+      /* Beige */
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid #ddd;
+      z-index: 1;
+      /* Behind flap initially */
+      transition: top 1s ease-in-out, transform 0.5s, width 0.5s, height 0.5s, background 0.5s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .envelope.open .note {
+      z-index: 1;
+      /* Still inside but visible */
+    }
+
+    /* Float up animation state */
+    .note.float-up {
+      top: -120px;
+      z-index: 4;
+      /* Above flap */
+    }
+
+    /* Expanded state */
+    .note.expanded {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 80%;
+      max-width: 400px;
+      height: auto;
+      min-height: 200px;
+      transform: translate(-50%, -50%);
+      z-index: 100;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .note-label {
+      font-size: 18px;
+      font-weight: bold;
+      color: black;
+      font-size: 18px;
+      font-weight: bold;
+      color: black;
+      transition: opacity 0.3s;
+      opacity: 0;
+    }
+
+    .note.float-up .note-label {
+      opacity: 1;
+    }
+
+    .note.expanded .note-label {
+      opacity: 0;
+      display: none;
+    }
+
+    .note-text {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0;
+      /* Hidden initially */
+      color: black;
+      opacity: 0;
+      transition: opacity 0.5s 0.3s;
+      /* Delay text appearance */
+      line-height: 1.6;
+      display: none;
+      /* Hide from layout initially */
+    }
+
+    .note.expanded .note-text {
+      display: block;
+      font-size: 18px;
+      opacity: 1;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .overlay.show {
+      display: block;
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .envelope {
+        width: 180px;
+        height: 120px;
+      }
+
+      .flap {
+        border-left: 90px solid transparent;
+        border-right: 90px solid transparent;
+        border-bottom: 60px solid #fff;
+        top: -60px;
+      }
+
+      .question {
+        font-size: 18px;
+        margin-top: 20px;
+      }
+
+      .yay {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="envelope" id="envelope">
+      <div class="yay" id="yay">YAY</div>
+      <div class="flap"></div>
+      <div class="note" id="note">
+        <div class="note-label">เปิดดูสิครับ</div>
+        <div class="note-text">
+          ขอบคุณที่เข้ามาในชีวิตเค้านะครับ<br>
+          อยู่ด้วยกันมา 5 เดือนละ เค้ามีความสุขมากๆ เลย<br>
+          หวังว่าวันนี้จะเป็นวันที่เธอจำไปตลอดเลยนะครับ<br>
+          Happy Valentine & 5 months anniversary KUB :)
+        </div>
+      </div>
+      <div class="heart-stamp">❤</div>
+    </div>
+
+    <div class="question">Will you be my valentine?</div>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const envelope = document.getElementById('envelope');
+    const yay = document.getElementById('yay');
+
+    let yesScale = 1;
+
+    noBtn.addEventListener('click', () => {
+      yesScale += 0.2;
+      yesBtn.style.transform = `scale(${yesScale})`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      envelope.classList.add('open');
+      yay.classList.add('show');
+
+      // Delay floating up slightly to let envelope open
+      setTimeout(() => {
+        note.classList.add('float-up');
+      }, 500);
+
+      launchBalloons();
+    });
+
+    const note = document.getElementById('note');
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    document.body.appendChild(overlay);
+
+    note.addEventListener('click', (e) => {
+      // Only expand if it has floated up
+      if (note.classList.contains('float-up')) {
+        note.classList.toggle('expanded');
+
+        if (note.classList.contains('expanded')) {
+          overlay.classList.add('show');
+          yay.classList.remove('show'); // Hide YAY
+        } else {
+          overlay.classList.remove('show');
+          yay.classList.add('show'); // Show YAY again (optional, remove if not wanted)
+        }
+      }
+    });
+
+    overlay.addEventListener('click', () => {
+      note.classList.remove('expanded');
+      overlay.classList.remove('show');
+      yay.classList.add('show'); // Show YAY again
+    });
+
+    function launchBalloons() {
+      const rect = envelope.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 20; i++) {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        b.textContent = '❤';
+        document.body.appendChild(b);
+
+        // Start position inside the envelope
+        b.style.left = (centerX - 15) + 'px'; // Center horizontally
+        b.style.top = centerY + 'px';         // Center vertically
+
+        const angle = Math.random() * Math.PI; // Random angle upwards (0 to PI)
+        const distance = 200 + Math.random() * 300; // Float distance
+        const duration = 2000 + Math.random() * 1000;
+
+        // Random drift
+        const dx = (Math.random() - 0.5) * 200;
+        const dy = -distance; // Move up
+
+        setTimeout(() => {
+          b.style.transition = `top ${duration}ms ease-out, left ${duration}ms ease-out, opacity 1s`;
+          b.style.left = (centerX + dx) + 'px';
+          b.style.top = (centerY + dy) + 'px';
+          b.style.opacity = 1;
+        }, 50);
+
+        // Remove after animation
+        setTimeout(() => {
+          b.style.opacity = 0;
+          setTimeout(() => b.remove(), 1000);
+        }, duration);
+      }
+    }
+  </script>
+</body>
+
+</html>
